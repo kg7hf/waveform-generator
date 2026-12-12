@@ -581,9 +581,9 @@ predict --card CARD.WAV --cut "CUT:..." [--sent-frames N] [--first-frame-index I
 
 `wfg-cut-host` checks the predictor against the firmware's own cut stage
 and log (`wfg_cut_schedule_tests --predict`) on seeded schedules and every
-interesting prefix, on cards and on scenario renders; with CMake
-`WFG_FSRAND_WAV` naming image A's card it also reproduces image A's CUT
-rows.
+interesting prefix, on cards and on scenario renders. Historical Image A
+rows are a separate [opt-in suite](../testing.md#historical-image-a-cut-replay),
+selected with `WFG_ENABLE_IMAGE_A_TESTS` and the exact `WFG_FSRAND_WAV`.
 
 ### `host/usb_storm.py`
 

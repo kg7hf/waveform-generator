@@ -63,6 +63,8 @@ K_AND_R = (
     'auto f() -> std::enable_if_t<N == 3, int> {',
     'auto f() -> decltype(a.size()) {',
     'if (ready) {',
+    'if constexpr (Concept<T>) {',
+    'if constexpr (requires(T& value) { value.run(); }) {',
     '} else {',
     'do {',
     'struct S {',
@@ -129,6 +131,8 @@ ALLMAN = (
     'concept Complete = requires {',
     'constexpr bool available = requires(T& value) {',
     'return requires(T& value) {',
+    'if constexpr (requires(Cfg& x) {',
+    'if constexpr (requires {',
     'int table[] = {',
     'return {',
     'std::array values{',
@@ -182,6 +186,14 @@ def fixture_git(directory: Path, *args: str) -> None:
 
 
 class BraceRuleTests(unittest.TestCase):
+    def test_requires_expression_brace_does_not_hide_control_body_brace(self):
+        expression = "if constexpr (requires(Cfg& x) {\n    x.value;\n})\n{\n}\n"
+        self.assertEqual(check_style.brace_findings('host/tool.cpp', expression), [])
+        bad_body = expression.replace("})\n{", "}) {")
+        findings = check_style.brace_findings('host/tool.cpp', bad_body)
+        self.assertEqual(len(findings), 1)
+        self.assertIn('host/tool.cpp:3:', findings[0])
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.root = Path(self.folder.name)

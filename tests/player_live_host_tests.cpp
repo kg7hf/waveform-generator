@@ -5564,11 +5564,13 @@ void test_image_a_cut_rows()
 
     if (!card.has_value())
     {
-        std::puts("image A CUT rows: skipped (WFG_FSRAND_WAV names no card)");
+        FAIL("WFG_FSRAND_WAV is required for selected Image A tests");
         return;
     }
 
     const auto data = std::span{*card}.subspan(std::min(card->size(), wav_header_bytes));
+    REQUIRE(data.size() == std::size_t{fsrand_frames} * waveform_generator::audio::pcm24_bytes_per_sample);
+    REQUIRE(waveform_generator::crc32(data) == fsrand_data_crc);
     check(data.size() == std::size_t{fsrand_frames} * waveform_generator::audio::pcm24_bytes_per_sample && waveform_generator::crc32(data) == fsrand_data_crc, "FSRAND.WAV is image A's card");
     std::vector<std::int32_t> samples;
     samples.reserve(fsrand_frames);
@@ -8936,7 +8938,6 @@ TEST_CASE("Player and USB host lifecycle")
     test_live_start_refusals();
     test_live_positions_run_through_drops();
     test_live_control_refusals();
-    test_image_a_cut_rows();
     test_usb_diagnostics_cut_order();
     test_playlist_refusals();
     test_playlist_primary_close_failures();
@@ -8961,6 +8962,16 @@ TEST_CASE("Player and USB host lifecycle")
     test_playlist_holds_the_player();
     test_playlist_status_contract();
     test_status_contract();
+}
+
+// CTest launches this hidden case in its own process after validating the
+// external card. It does not depend on the lifecycle case having run first.
+TEST_CASE("Image A historical CUT rows", "[.image-a]")
+{
+    REQUIRE(waveform_generator::player_engine == nullptr);
+    REQUIRE(waveform_generator::start_player().is_ok());
+    REQUIRE(waveform_generator::start_usb_service().is_ok());
+    test_image_a_cut_rows();
 }
 
 int main(int argc, char** argv)

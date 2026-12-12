@@ -15,6 +15,9 @@ The default build plays supplied WAV files and applies interference. Optional
 user-supplied encoder plugins are selected at build time and generate waveform
 files at runtime.
 
+[Host examples for ALE and M110](docs/public-host-examples.md) cover offline
+sounding generation and recovery, the M110 adapter, and chained interferers.
+
 ## 50,000-foot view
 
 ```mermaid

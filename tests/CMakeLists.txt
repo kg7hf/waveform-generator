@@ -168,16 +168,12 @@ add_test(NAME wfg-playlist-host COMMAND "${Python3_EXECUTABLE}" -m unittest test
     WORKING_DIRECTORY "${WFG_ROOT}")
 set_tests_properties(wfg-playlist-host PROPERTIES ENVIRONMENT
     "WFG_PLAYLIST_CHECKER=$<TARGET_FILE:wfg_playlist_tests>;WFG_SIGNAL_LAB_RENDER=$<TARGET_FILE:signal_lab_render>")
-# The host predictor against the firmware's cut stage, on clean cards and on
-# scenario renders (the cuts act on the engine's output). With WFG_FSRAND_WAV,
-# image A's CUT card, it and the player (wfg-player-live-owner) also
-# reproduce image A's CUT rows; the card is not in the repository, so without
-# it those rows are skipped.
-set(WFG_FSRAND_WAV "" CACHE FILEPATH "FSRAND.WAV, image A's CUT card (2880000 frames, data CRC-32 0x93B97321), for the image A CUT rows")
+# Generated-input CUT checks are always in the ordinary host suite.
+include("${CMAKE_CURRENT_SOURCE_DIR}/image_a_tests.cmake")
 add_test(NAME wfg-cut-host COMMAND "${Python3_EXECUTABLE}" -m unittest tests.test_cut_schedule -v
     WORKING_DIRECTORY "${WFG_ROOT}")
 set_tests_properties(wfg-cut-host PROPERTIES ENVIRONMENT
-    "WFG_CUT_PREDICTOR=$<TARGET_FILE:wfg_cut_schedule_tests>;WFG_SIGNAL_LAB_RENDER=$<TARGET_FILE:signal_lab_render>;WFG_FSRAND_WAV=${WFG_FSRAND_WAV}")
+    "WFG_CUT_PREDICTOR=$<TARGET_FILE:wfg_cut_schedule_tests>;WFG_SIGNAL_LAB_RENDER=$<TARGET_FILE:signal_lab_render>")
 add_test(NAME wfg-live-host COMMAND "${Python3_EXECUTABLE}" -m unittest tests.test_live_control -v
     WORKING_DIRECTORY "${WFG_ROOT}")
 add_test(NAME wfg-usb-storm-host COMMAND "${Python3_EXECUTABLE}" -m unittest tests.test_usb_storm -v
@@ -250,24 +246,26 @@ foreach(variant IN ITEMS writable readonly mono sd24)
     if(NOT MSVC)
         target_compile_options(${player_live_target} PRIVATE -ffp-contract=off -fno-fast-math)
     endif()
-    # The writable image also plays image A's CUT rows on FSRAND, when given,
-    # and runs the USB task's entry after TinyUSB's start fails (the task
+    # The writable image runs the USB task's entry after TinyUSB's start fails (the task
     # suspends itself) and succeeds (it runs TinyUSB's task): each run ends at
     # that call (--usb-task).
     if(variant STREQUAL "writable")
         catch_discover_tests(${player_live_target}
             TEST_PREFIX "${player_live_test}: "
+            TEST_SPEC "~[.image-a]"
             DISCOVERY_MODE PRE_TEST
-            PROPERTIES LABELS catch2 ENVIRONMENT "WFG_FSRAND_WAV=${WFG_FSRAND_WAV}")
+            PROPERTIES LABELS catch2)
         foreach(usb_task_form IN ITEMS stack-fails stack-starts)
             add_test(NAME wfg-usb-task-${usb_task_form} COMMAND ${player_live_target} --usb-task ${usb_task_form})
         endforeach()
     else()
         catch_discover_tests(${player_live_target}
             TEST_PREFIX "${player_live_test}: "
+            TEST_SPEC "~[.image-a]"
             DISCOVERY_MODE PRE_TEST
             PROPERTIES LABELS catch2)
     endif()
+    wfg_add_image_a_player(${player_live_target} ${variant})
 endforeach()
 
 wfg_add_catch2_test(wfg_crc32_tests
@@ -677,3 +675,20 @@ add_test(
     NAME wfg-project-layout
     COMMAND "${Python3_EXECUTABLE}" "${WFG_ROOT}/scripts/check-project.py"
             --root "${WFG_ROOT}")
+
+add_test(
+    NAME wfg-signal-lab-chain
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_signal_lab_chain.py"
+            --renderer "$<TARGET_FILE:signal_lab_render>")
+
+# Corpus contracts use generated data; real modem integration is an explicit opt-in.
+add_test(NAME wfg-m110-corpus
+    COMMAND "${Python3_EXECUTABLE}" -B -m unittest tests.test_m110_corpus -v
+    WORKING_DIRECTORY "${WFG_ROOT}")
+
+if(TARGET m110_tx_to_pcm AND TARGET m110_app_decode)
+    add_test(NAME wfg-m110-corpus-offline
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_corpus_offline.py"
+                --tx "$<TARGET_FILE:m110_tx_to_pcm>" --decoder "$<TARGET_FILE:m110_app_decode>")
+    set_tests_properties(wfg-m110-corpus-offline PROPERTIES TIMEOUT 600)
+endif()

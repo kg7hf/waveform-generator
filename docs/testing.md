@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only
+SPDX-FileCopyrightText: 2026 Paul R. Decker -->
+
 # Testing on demand
 
 Run commands from the repository root in PowerShell. Use a separate build or
@@ -90,6 +93,39 @@ ctest --test-dir build/host-tests -R 'prepared|retain|finite' --output-on-failur
 Keep the style, complexity and static-analysis policy in the
 [coding standard](coding-standard.md), including its tool prerequisites.
 The [CI guide](development/hosted-ci.md) describes the GitHub-hosted checks.
+
+## Historical Image A CUT replay
+
+The default host suite uses generated inputs for CUT schedules, the Python and
+firmware predictors, and player delivery. The historical Image A replay is a
+separate opt-in suite. It requires the original external `FSRAND.WAV`; its
+redistribution provenance and an exact-byte generation recipe are not established
+in this repository. It is not downloaded or replaced by generated noise.
+
+The retained file contains 2,880,000 mono PCM24 frames at 48 kHz. Its data CRC-32
+is `93B97321`, and its file SHA-256 is
+`7bbbefe6fc44bd89d172bb6ebc795c951cc7cd0eb2596d24ee9188c8bc260866`.
+To replay it, configure a separate build from the repository root:
+
+```powershell
+cmake --preset host-tests -B build/image-a -DWFG_ENABLE_IMAGE_A_TESTS=ON -DWFG_FSRAND_WAV=C:/fixtures/FSRAND.WAV
+cmake --build build/image-a --parallel 2
+ctest --test-dir build/image-a -L image-a --output-on-failure
+```
+
+Configuration validates the exact file before enabling the suite. Each selected
+test validates it again before replay, so removal or replacement after configure
+fails the test. An absent or incorrect fixture is a prerequisite failure, never
+a skipped or passing historical row. `wfg-image-a-cut-host` preserves the three
+Python checks covering rows 6.1 to 6.5. `wfg-image-a-player-<variant>` preserves
+rows 6.1 to 6.4 in a fresh process for each built player variant. The ordinary
+Catch inventory explicitly excludes the historical tag; supplying a fixture
+path alone does not enable the suite.
+
+A default host pass establishes generated-input coverage only. A separate
+historical pass reproduces the recorded counters, sample counts, CRCs and output
+samples on the supplied card. Neither result establishes present board or RF
+behavior. The exact file remains outside Git and exported candidates.
 
 ## Firmware cross-builds
 

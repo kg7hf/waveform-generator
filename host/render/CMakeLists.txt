@@ -15,3 +15,13 @@ set_target_properties(signal_lab_render PROPERTIES ENABLE_EXPORTS OFF)
 # File names reach main() as written, wildcards included (cmake/wfg_noglob.cmake).
 include("${WFG_ROOT}/cmake/wfg_noglob.cmake")
 wfg_take_arguments_as_written(signal_lab_render)
+
+option(WFG_BUILD_MODEM_CORE_ALE "Build the offline ALE example using installed ModemCore" OFF)
+if(WFG_BUILD_MODEM_CORE_ALE)
+    add_subdirectory("${WFG_ROOT}/examples/modem-core-ale" "${CMAKE_CURRENT_BINARY_DIR}/modem-core-ale")
+endif()
+
+option(WFG_BUILD_M110_TOOLS "Build offline M110 tools using installed ModemCore" OFF)
+if(WFG_BUILD_M110_TOOLS)
+    add_subdirectory("${WFG_ROOT}/host/tools" "${CMAKE_CURRENT_BINARY_DIR}/m110-tools")
+endif()

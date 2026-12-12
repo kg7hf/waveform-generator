@@ -1242,7 +1242,8 @@ against the host render (the engine's digest that of the uncut render),
 and live controls whose `AT:` positions run on through dropped frames
 (`wfg-player-live-owner`); the host predictor against the firmware's own
 stage, on cards and on scenario renders (`wfg-cut-host`). Given image A's
-card (CMake `WFG_FSRAND_WAV`), both reproduce image A's CUT rows. PLAYLIST's parser, result ring
+card, the separate historical suite (`WFG_ENABLE_IMAGE_A_TESTS` with
+`WFG_FSRAND_WAV`) reproduces image A's CUT rows. PLAYLIST's parser, result ring
 and timing rules are checked portably (`wfg-playlist`); the host's playlist
 tool against the firmware's parser file by file and its start offsets
 against the firmware's `next_start_index()` (`wfg-playlist-host`, which also
