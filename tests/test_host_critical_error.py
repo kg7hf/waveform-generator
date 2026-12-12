@@ -42,6 +42,9 @@ PROBE_OUTPUT = "output written before the critical error\n"
 REFUSED = "unknown or incomplete argument: --critical-error-probe\n"
 # Each host tool's main(): the tool's name and the constant of its failure status, with that constant's value.
 HOST_TOOLS = {
+    "examples/modem-core-ale/ale_file.cpp": ("wfg_ale_file", "exit_failure", 1),
+    "host/tools/m110_tx_to_pcm.cpp": ("m110_tx_to_pcm", "exit_failure", 1),
+    "host/tools/m110_app_decode.cpp": ("m110_app_decode", "exit_failure", 1),
     "channel-sim/cli/pathsim_chain.cpp": ("pathsim_chain", "exit_failure", 1),
     "host/capture/capture_main.cpp": ("waveform_capture", "exit_failure", 1),
     "host/render/signal_lab_render.cpp": ("signal_lab_render", "exit_failure", 2),

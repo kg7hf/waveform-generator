@@ -82,10 +82,11 @@ OPENING_BRACE = r'\s*\{\s*$'
 # attribute with arguments ([[nodiscard("why")]]), alignas(alignof(T)),
 # __attribute__((packed)) or a decltype(...) in a base class.
 PARENTHESISED = r'\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)'
-# A requires expression after an assignment or return is not a function body.
+# A requires expression after an assignment, return, or if-constexpr opening
+# is not the function/control body. The if condition remains open at this brace.
 # clang-format's Allman profile keeps its opening brace on the same line.
 # Do not exempt a function's trailing requires clause (including parenthesized constraints).
-REQUIRES_EXPRESSION = re.compile(rf'(?:=|\breturn)\s*requires\s*(?:{PARENTHESISED})?{OPENING_BRACE}')
+REQUIRES_EXPRESSION = re.compile(rf'(?:=|\breturn|\bif\s+constexpr\s*\()\s*requires\s*(?:{PARENTHESISED})?{OPENING_BRACE}')
 HEAD_TEXT = rf'(?:[^;=()]|{PARENTHESISED})*'
 # One pattern per K&R form, each expected to match no line of code.
 BRACE_RULES = tuple((description, re.compile(pattern)) for description, pattern in (

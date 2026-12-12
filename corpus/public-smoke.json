@@ -1,0 +1,43 @@
+{
+  "schema": "signal-lab.corpus/1",
+  "_license": "SPDX-License-Identifier: GPL-3.0-only",
+  "_copyright": "SPDX-FileCopyrightText: 2026 Paul R. Decker",
+  "corpus_id": "public-smoke",
+  "description": "Small generated serial-tone integration check; not a conformance or RF result.",
+  "root": "test-vectors/public-smoke",
+  "modes": [
+    "600L",
+    "1200S"
+  ],
+  "reference": {
+    "seconds": 10.0,
+    "tag": ""
+  },
+  "corner_snr_db": {},
+  "seed_base": 17,
+  "defaults": {
+    "source_gain_db": -12.0,
+    "clip_policy": "reject",
+    "reference": "auto"
+  },
+  "cases": [
+    {
+      "name": "identity",
+      "family": "noise",
+      "severity": "identity",
+      "impairments": []
+    },
+    {
+      "name": "awgn35",
+      "family": "noise",
+      "severity": "35 dB",
+      "seeded": true,
+      "impairments": [
+        {
+          "type": "awgn",
+          "snr_db": 35.0
+        }
+      ]
+    }
+  ]
+}

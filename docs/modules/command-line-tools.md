@@ -8,12 +8,13 @@ sequences. Run each Python tool with `--help` for the parser's live wording.
 
 ## 2. 50,000-foot view
 
-The tools form four workflows:
+The tools form these workflows:
 
 | Workflow | Tools |
 |---|---|
 | Make clean audio | `stage_wav.py make-tone`, optional plugin tools |
-| Add impairments | `render_scenario.py`, `signal_lab_render.exe` |
+| Add impairments | `render_scenario.py`, `signal_lab_render.exe`, `signal_lab_chain.py` (several stations) |
+| Offline modem examples (optional builds) | `corpus.py`, `m110_reference.py`, `m110_score.py`, `m110_tx_to_pcm`, `m110_app_decode`, `wfg_ale_file` |
 | Operate RT1170 or RT1064 | `usb_bench.py`, `media-control.ps1`, `live_control.py`, `media_eject.py` (card staging without Explorer's Eject), `tx_upload.py`, `stage_wav.py`, `make_playlist.py`, `cut_schedule.py`; `usb_storm.py` currently checks only RT1170 |
 | Capture and inspect audio (analog input, or the board's USB sound card) | `waveform_capture.exe`, `capture-session.ps1`, `analyze_capture.py` |
 
@@ -67,6 +68,28 @@ media handoff and the distinction between capture completion and acceptance.
 `scn=` and `seed=` from its unchanged scenario file, so the file's bytes (the
 block's `scn_crc32`) stay those the board checked. It needs `--scenario` and
 refuses `--target-scenario`, whose document would keep its own seed.
+
+### `host/signal_lab_chain.py`
+
+```text
+python host/signal_lab_chain.py --chain chain.json --renderer signal_lab_render.exe
+                               --output mixed.wav [--sidecar mixed.json] [--work-dir DIR]
+                               [--base-dir DIR] [--block N] [--overwrite]
+                               [--allow-saturate] [--level-tolerance-db 0.5]
+```
+
+The chain file format, level references and sidecar fields are in
+[Chained renders](signal-lab-chain.md).
+
+### Optional ModemCore tools
+
+`host/corpus.py`, `host/m110_reference.py`, `host/m110_score.py` and the
+`m110_tx_to_pcm` and `m110_app_decode` executables are documented in
+[Corpus and scoring](corpus-rendering-and-scoring.md#command-reference).
+`wfg_ale_file` is documented in the
+[offline ALE example](../../examples/modem-core-ale/README.md#commands).
+The executables exist only in builds configured against an installed
+ModemCore package.
 
 ### `host/compose_stereo_wav.py`
 
@@ -581,9 +604,9 @@ predict --card CARD.WAV --cut "CUT:..." [--sent-frames N] [--first-frame-index I
 
 `wfg-cut-host` checks the predictor against the firmware's own cut stage
 and log (`wfg_cut_schedule_tests --predict`) on seeded schedules and every
-interesting prefix, on cards and on scenario renders; with CMake
-`WFG_FSRAND_WAV` naming image A's card it also reproduces image A's CUT
-rows.
+interesting prefix, on cards and on scenario renders. Historical Image A
+rows are a separate [opt-in suite](../testing.md#historical-image-a-cut-replay),
+selected with `WFG_ENABLE_IMAGE_A_TESTS` and the exact `WFG_FSRAND_WAV`.
 
 ### `host/usb_storm.py`
 

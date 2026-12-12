@@ -8,6 +8,7 @@ Start with the [project overview](../README.md), then follow one route:
 | Use the generated and downloaded WAV demos | [How to use](how-to-use.md) |
 | Operate either board on Windows | [Windows USB bench](windows-usb-bench.md) |
 | Debug RT1170 USB bring-up | [USB sound card bring-up](usb-sound-card-bringup.md) |
+| Run the offline ALE and M110 examples or mix several stations | [Host examples](public-host-examples.md) |
 | Add a waveform producer | [Custom encoder tutorial](custom-encoder-tutorial.md) |
 | Look up plugin contracts | [Encoder plugins](encoder-plugins.md) |
 | Look up CDC commands and responses | [Live control protocol](live-control-protocol.md) |
