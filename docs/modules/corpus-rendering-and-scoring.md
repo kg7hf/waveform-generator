@@ -27,7 +27,9 @@ reference-duration helper here does not generate that mode.
 Install the public ModemCore package with its M110A component and the CIR engine
 and CW tone canceller enabled, using the same
 compiler and runtime as this project. No private source checkout is needed and
-nothing is fetched implicitly. From the generator repository root:
+nothing is fetched implicitly. That package is not in the published
+modem-core release yet; it will follow in a later release. From the
+generator repository root:
 
 ```sh
 python -m pip install -r host/requirements-render.txt

@@ -18,6 +18,12 @@ files at runtime.
 [Host examples for ALE and M110](docs/public-host-examples.md) cover offline
 sounding generation and recovery, the M110 adapter, and chained interferers.
 
+**Coming later:** the ALE example and the M110 corpus tools build against a
+ModemCore package with the M141 (ALE) component and the M110A receiver. That
+package is not in the published modem-core release yet and will follow in a
+later release. Until then their build options stay `OFF`; the rest of the
+generator, including the chain renderer, needs no ModemCore package.
+
 ## 50,000-foot view
 
 ```mermaid

@@ -15,6 +15,12 @@ implement a second modem. The modem examples use the public ModemCore code.
 | Mix several interfering stations | [Chain renderer](modules/signal-lab-chain.md) | Existing C++ channel engine, one impairment history per station, explicit level references. |
 | Build and test host tools | [Build and dependencies](modules/build-and-dependencies.md), [testing](testing.md) | Host checks are distinct from player board qualification and external recording replay. |
 
+**Coming later:** the ALE example and the M110 corpus tools build against a
+ModemCore package with the M141 (ALE) component and the M110A receiver. That
+package is not in the published modem-core release yet and will follow in a
+later release. Until then their build options stay `OFF`; the rest of the
+generator, including the chain renderer, needs no ModemCore package.
+
 The ALE example is optional and uses an installed package. The existing M110
 adapter is a separate optional source integration. Neither is fetched silently.
 Both keep their decoder/encoder implementation in ModemCore.

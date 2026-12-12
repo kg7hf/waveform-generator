@@ -11,6 +11,8 @@ integration example, not a station, interoperability test or conformance claim.
 ## Build
 
 Install a public ModemCore package that provides the `M141` component first.
+That package is not in the published modem-core release yet; it will follow
+in a later release.
 The example does not fetch source or build another copy of the core. Use the
 same compiler and C++ runtime as that package. Initialize this repository's
 public host dependencies as described in [the build guide](../../docs/modules/build-and-dependencies.md).
