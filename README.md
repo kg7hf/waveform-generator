@@ -40,6 +40,9 @@ flowchart LR
 |---|---|
 | Generate clean vectors | Calibration tone script; optional user-supplied encoder plugins |
 | Mix a retained WAV | `signal_lab_render`: CW, band-limited AWGN, impulses, fades, sample slips |
+| Mix several interfering stations | `host/signal_lab_chain.py`: one `signal_lab_render` pass per station, then shared noise, with explicit level references |
+| Generate and score an M110 corpus | Optional `host/corpus.py` with the `m110_tx_to_pcm` and `m110_app_decode` tools, built against an installed ModemCore package |
+| Make and check a 2G ALE sounding | Optional `wfg_ale_file` example, built against an installed ModemCore package with M141 |
 | Hear a WAV on the PC | `host/play_wav.py`: explicit WASAPI output, including the selected output device |
 | Play on the board | `rt1170-player-*` and `rt1064-player-*`: SD file player, static scenarios, live CW/static/fade controls; WM8960 or USB sound card output |
 | Record evidence | `waveform_capture`: WinMM or raw WASAPI input, analog or the board's USB sound card |
@@ -141,6 +144,7 @@ for toolchain setup, test cleanup and local path checks.
 | Check RT1170 or RT1064 board-specific setup | [RT1170 Player and Audio](docs/modules/rt1170-player-and-audio.md) and [RT1064-EVK](docs/modules/rt1064-board.md) |
 | Inspect or reuse a prepared board artifact | [Prepared artifacts](docs/prepared-artifacts.md) |
 | Add a waveform encoder | [Encoder plugin reference](docs/encoder-plugins.md) and [module tutorial](docs/custom-encoder-tutorial.md) |
+| Mix several stations, score an M110 corpus or make an ALE sounding, all offline | [Host examples for ALE and M110](docs/public-host-examples.md) |
 | Understand command options or wire contracts | [CLI reference](docs/modules/command-line-tools.md) and [live protocol](docs/live-control-protocol.md) |
 | See current software/hardware acceptance boundaries | [Testing](docs/testing.md) |
 | Contribute a change | [Contributing](CONTRIBUTING.md) and [GitHub-hosted CI](docs/development/hosted-ci.md) |
@@ -155,6 +159,8 @@ defines ownership, bounds, error handling, concurrency and mechanical formatting
 | Change | Owning guide |
 |---|---|
 | Scenario or numerical behavior | [Signal Lab Engine](docs/modules/signal-lab-engine.md) |
+| Multi-station renders | [Chained renders](docs/modules/signal-lab-chain.md) |
+| M110 corpus generation and decoder scoring | [Corpus and scoring](docs/modules/corpus-rendering-and-scoring.md) |
 | Source interface or WAV publication | [Waveform Source and Encoders](docs/modules/waveform-source-and-encoders.md) |
 | Optional waveform producers | [Encoder plugins](docs/encoder-plugins.md) |
 | Live controls or replay | [Live Control and Replay](docs/modules/live-control-and-replay.md) |

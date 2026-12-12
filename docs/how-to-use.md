@@ -20,6 +20,9 @@ repository root in PowerShell.
 | Schedule a test battery | RT1170 and RT1064 | On-card `PLAYLIST` with gaps, route, scenario, seed, attenuation, duration and CUT choices per item |
 | Capture and compare output | Windows | `waveform_capture` (WinMM or WASAPI raw), `analyze_capture.py`, `make_playlist.py` and board counters |
 | Generate WAVs from payload bytes | Optional build | User-supplied static encoder plugin; default build advertises no encoder |
+| Mix several interfering stations | PC | `host/signal_lab_chain.py` chains `signal_lab_render` passes; see [chained renders](modules/signal-lab-chain.md) |
+| Generate and score an M110 corpus | PC, optional build | `host/corpus.py` with tools built against an installed ModemCore package; see [corpus and scoring](modules/corpus-rendering-and-scoring.md) |
+| Make and check a 2G ALE sounding | PC, optional build | `wfg_ale_file`; see the [offline ALE example](../examples/modem-core-ale/README.md) |
 
 The C++ scenario engine supports `cw`, `awgn`, `impulse`, `fade`,
 `sample_slip`, `watterson`, `frequency_shift` and `second_source`. A CW stage
@@ -51,6 +54,8 @@ and USB paths.
 | Add or sweep CW during a board play | [CDC workflow](#control-a-board-over-cdc) | Sample-indexed controls and a replayable journal |
 | Repeat a multi-item test battery | [PLAYLIST](live-control-protocol.md#playlist) | One result block per item and an aligned capture |
 | Supply a new waveform family | [Optional waveform generators](#optional-waveform-generators) | A plugin-created WAV entering the same effects/player path |
+| Put several interfering stations in one file | [Chained renders](modules/signal-lab-chain.md) | One mixed WAV and a sidecar with each station's level |
+| Measure an M110 decoder on generated bursts | [Corpus and scoring](modules/corpus-rendering-and-scoring.md) | Rendered corpus, per-burst decoder results and a summary |
 
 ## Interfaces and command switches
 

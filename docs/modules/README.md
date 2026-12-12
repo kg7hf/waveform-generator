@@ -34,6 +34,8 @@ and its hash.
 | [Host Capture and Analysis](host-capture-and-analysis.md) | WinMM/raw WASAPI capture (analog inputs and the board's USB sound card), bounded callback queue, WAV finalization, and analysis | Running or changing evidence collection |
 | [Stereo Artifacts](stereo-artifacts.md) | Checked composition of independent mono renders and exact stereo file verification | Preparing independent left/right channel files |
 | [pathsim Channel Simulator](pathsim.md) | The PathSim submodule (rev-6 patch, plus the chain's draw-order patch), the `channel-sim` chain driver (RNG shim, 8 kHz driver, the lane's 48 kHz resampler chain, `pathsim_chain`) and gates 0 to 3 against the lane's binaries and outputs | Changing the PathSim revision or patches, the chain driver or the channel-sim build |
+| [Chained renders](signal-lab-chain.md) | Several interfering stations in one file: render passes, level references and the sidecar | Mixing more than one second source |
+| [Corpus and scoring](corpus-rendering-and-scoring.md) | Corpus specifications, rendering, the optional M110 command tools and decoder scoring | Measuring a decoder on generated bursts |
 | [Build and Dependencies](build-and-dependencies.md) | CMake targets, presets, submodules, patches and test cleanup | Adding sources, targets, or dependencies |
 | [Command-line Tools](command-line-tools.md) | Operator-facing command options; complete workflows live in the runbooks | Running a tool without reading its implementation |
 
@@ -68,6 +70,9 @@ and its hash.
 | `common/dd008/`, `common/tx_protocol.*`, `common/wav.hpp`, `rt1170/usb*`, `rt1170/tx_*` | Protocols, Media, and Artifacts |
 | `host/capture/`, `host/capture-session.ps1`, `host/analyze_capture.py` | Host Capture and Analysis |
 | `host/render_scenario.py`, `host/signal_lab/` | Signal Lab Engine |
+| `host/signal_lab_chain.py` | Chained renders |
+| `host/corpus.py`, `host/m110_reference.py`, `host/m110_score.py`, `host/artifact_paths.py`, `host/tools/`, `corpus/` | Corpus and scoring |
+| `examples/modem-core-ale/` | [Offline ALE example](../../examples/modem-core-ale/README.md) |
 | `CMakeLists.txt`, `CMakePresets.json`, `cmake/`, `scripts/`, `schema/`, dependency paths | Build and Dependencies |
 
 Cross-cutting files can appear in more than one guide, but one guide owns each
