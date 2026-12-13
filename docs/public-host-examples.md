@@ -43,14 +43,14 @@ package. Run these commands from the generator repository root:
 
 ```sh
 git clone https://github.com/kg7hf/modem-core.git build/public-modem-core
-git -C build/public-modem-core checkout 9d333b2ed749ea12702083eef3abd5f9b14640b4
+git -C build/public-modem-core checkout 066305602abefad3599f15b6dbbbc1760db6f089
 ```
 
-Follow that revision's [package build and installation guide](https://github.com/kg7hf/modem-core/blob/9d333b2ed749ea12702083eef3abd5f9b14640b4/docs/ale/packages.md).
+Follow that revision's [package build and installation guide](https://github.com/kg7hf/modem-core/blob/066305602abefad3599f15b6dbbbc1760db6f089/docs/ale/packages.md).
 Build the core and generator with the same C++23 compiler and runtime, then pass
 the core's install prefix as `CMAKE_PREFIX_PATH` in the example commands.
 The ALE example requires component `M141`. The corpus tools require `M110A`,
 `M110_BODY_RECEIVER_CIR_ENGINE=ON` and `M110_CW_TONE_CANCELLER=ON`.
 These are source-package instructions, not a prebuilt binary download or a claim
-that other modem families are available. The core's [testing guide](https://github.com/kg7hf/modem-core/blob/9d333b2ed749ea12702083eef3abd5f9b14640b4/docs/testing.md)
+that other modem families are available. The core's [testing guide](https://github.com/kg7hf/modem-core/blob/066305602abefad3599f15b6dbbbc1760db6f089/docs/testing.md)
 explains its own tests separately from the generator's integration checks.
