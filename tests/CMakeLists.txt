@@ -633,6 +633,11 @@ add_test(
             --renderer "$<TARGET_FILE:signal_lab_render>")
 
 add_test(
+    NAME wfg-ale-scenarios
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_ale_scenarios.py"
+            --renderer "$<TARGET_FILE:signal_lab_render>")
+
+add_test(
     NAME wfg-compose-stereo-wav
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_compose_stereo_wav.py"
             --renderer "$<TARGET_FILE:signal_lab_render>")

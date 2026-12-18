@@ -35,6 +35,7 @@ and its hash.
 | [Stereo Artifacts](stereo-artifacts.md) | Checked composition of independent mono renders and exact stereo file verification | Preparing independent left/right channel files |
 | [pathsim Channel Simulator](pathsim.md) | The PathSim submodule (rev-6 patch, plus the chain's draw-order patch), the `channel-sim` chain driver (RNG shim, 8 kHz driver, the lane's 48 kHz resampler chain, `pathsim_chain`) and gates 0 to 3 against the lane's binaries and outputs | Changing the PathSim revision or patches, the chain driver or the channel-sim build |
 | [Chained renders](signal-lab-chain.md) | Several interfering stations in one file: render passes, level references and the sidecar | Mixing more than one second source |
+| [ALE scenario fixtures](signal-lab-ale-scenarios.md) | Fading, co-channel, CW, RTTY, impulse, offset and re-time scenarios for 2G ALE receivers | Testing an ALE receiver against impaired audio |
 | [Corpus and scoring](corpus-rendering-and-scoring.md) | Corpus specifications, rendering, the optional M110 command tools and decoder scoring | Measuring a decoder on generated bursts |
 | [Build and Dependencies](build-and-dependencies.md) | CMake targets, presets, submodules, patches and test cleanup | Adding sources, targets, or dependencies |
 | [Command-line Tools](command-line-tools.md) | Operator-facing command options; complete workflows live in the runbooks | Running a tool without reading its implementation |
