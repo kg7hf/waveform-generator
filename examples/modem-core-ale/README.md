@@ -102,3 +102,42 @@ reader, writer and C++ file paths remain host utilities and may allocate.
 render, seeded noise, a wrong expected address, invalid input files and
 arguments, and refusal to overwrite an existing output. All input is generated
 by the test. These checks require no recording archive and no hardware.
+
+## Overview, limits and where to read next
+
+```text
+address ABC --generate--> sounding.wav --signal_lab_render (scenario)--> impaired.wav --check--> exit status
+                          48 kHz mono PCM24                              same format          accepted words
+```
+
+`wfg_ale_file` is the WAV edge of the ModemCore M141 transmit and receive path.
+It owns no modulation or decoding. The channel conditions to put between
+`generate` and `check` are the [ALE scenario fixtures](../../docs/modules/signal-lab-ale-scenarios.md),
+and several stations in one file take a [chained render](../../docs/modules/signal-lab-chain.md).
+
+Limits, stated once:
+
+- One three-character address and one word type (TWAS), repeated eight times. The
+  file holds a sounding, not a call, a handshake or a link.
+- `check` counts accepted words. It does not report SNR, timing or any per-frame
+  statistic, and a pass says nothing about how close the receiver was to failing.
+- The 35 dB example above is a regression case. A threshold needs a sweep over
+  seeds and SNR, which the scenario fixtures support.
+
+### In plain terms
+
+`generate` writes the audio a station sends when it announces itself. `check`
+plays that audio, or a damaged copy, into a receiver and asks whether the
+announcement was heard. Damaging the audio between the two is the job of the
+channel renderer.
+
+### Reading order and invariants
+
+1. [`ale_file.cpp`](ale_file.cpp): `main` parses the command and address; `generate` builds the word and writes the WAV; `check` streams the WAV into the receiver; `WordSink` counts accepted and matching words.
+2. [`CMakeLists.txt`](CMakeLists.txt): the target exists only with `WFG_BUILD_MODEM_CORE_ALE=ON` and an installed M141 component.
+3. [`tests/test_ale_offline.py`](../../tests/test_ale_offline.py): the behaviour listed above.
+
+Invariants the code keeps: the output path does not exist when `generate`
+starts; sample and symbol storage has the fixed capacity of one transmission;
+the input is bounded to 60 seconds and fully consumed before success; the exit
+status is 0, 1 or 2 as described under Commands.

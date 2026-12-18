@@ -59,20 +59,20 @@ its scenario schema accepts neither `reference_rms` nor `second_source`.
 
 ## 3. How to use it
 
-### The S/I reference must be pinned
+### The S/I reference must be held fixed
 
 `second_source` scales its excerpt to
 `reference_rms * 10^(source_gain_db/20) * 10^(-si_db/20)`, where
 `reference_rms` is the primary source's reference **for that pass**. Within one
 pass that is exactly right. Across a chain it drifts, because pass 2's primary
-source is pass 1's output — the wanted signal **plus** station 1 — so an
+source is pass 1's output (the wanted signal **plus** station 1), so an
 auto-measured reference is larger and station 2 lands that much low, with every
 later station lower still.
 
 The driver measures the wanted signal's reference once, in pass 1, and passes
 the same number to every later pass. `test_an_unpinned_second_pass_puts_the_station_measurably_high`
 renders one pass both ways: with two equal-power components ahead of it, the
-unpinned station lands about 3 dB from its target, while the pinned pass is
+unreferenced station lands about 3 dB from its target, while the fixed-reference pass is
 within 0.1 dB.
 
 ### The source gain is applied once
@@ -86,17 +86,17 @@ time.
 ### A mix pass carries only its own second_source
 
 A `fade`, `watterson` or `frequency_shift` stage in a mix pass acts on the whole
-file, so it would impair every station already in it — once more per later pass.
+file, so it would impair every station already in it, once more per later pass.
 Per-station fading and offset belong in the interferer's own entry, which
 `second_source` supports directly (`fading.spread_hz`, `frequency_offset_hz`,
 `markov_on_off`, `start_frame`, `source_start_frame`, `duration_frames`).
-The driver builds mix passes itself and refuses those four stage types in the
-`noise` list, which may hold `awgn`, `cw`, `impulse` and `sample_slip` — the
+The driver builds mix passes itself and rejects those four stage types in the
+`noise` list, which may hold `awgn`, `cw`, `impulse` and `sample_slip`: the
 impairments a receiver sees applied to the whole mix.
 
 ### Noise runs once, at the end
 
-Because the reference is pinned in every pass including the last, an `snr_db` in
+Because the reference is the same in every pass including the last, an `snr_db` in
 the final pass is referenced to the wanted signal, not to the accumulated mix.
 
 ### Levels are measured, not assumed
@@ -104,7 +104,7 @@ the final pass is referenced to the wanted signal, not to the accumulated mix.
 An unrecognized top-level scenario key is ignored by the parser (#62) and a
 duplicate key keeps the first (#63), so a misspelled `reference_rms` would
 silently restore the drift. The driver therefore validates its own keys and the
-scenario keys it writes, refuses duplicates in the chain file, and checks each
+scenario keys it writes, rejects duplicates in the chain file, and checks each
 station's measured `component_rms_dbfs` against its `si_db` target, failing the
 chain if it misses by more than `--level-tolerance-db`. A faded or gated
 station's mean power over its own window is not its unfaded target, so its level
@@ -114,7 +114,7 @@ is recorded (`level_enforced: false`) rather than enforced.
 
 `clip_policy` defaults to `reject` and `saturate` needs `--allow-saturate`.
 Accumulating stations raise the peak, and a chain that clips should fail rather
-than quietly distort — silent distortion is the failure that looks like a
+than quietly distort; silent distortion is the failure that looks like a
 receiver problem weeks later.
 
 ## 4. Scientist and maintainer view
@@ -149,3 +149,66 @@ chain is run long enough to show it.
 The chain specification is self-contained, so a campaign step passes one path
 and treats the driver as a single render. The driver scores nothing and records
 no results: cells, plans, slices and scoring stay with the campaign.
+
+## 5. Plain-language intuition and a worked example
+
+One render can add one extra station. To get three, render three times: each
+pass takes the previous file, adds one more station, and writes a new file. Two
+things must stay the same from pass to pass or the levels drift. The reference
+level that each station's `si_db` is measured against must be the wanted
+signal's, every time, and the gain applied to the wanted signal must be applied
+once, not once per pass.
+
+Worked example: a wanted station with two interferers and noise.
+
+1. Write `chain.json` with `source` set to the wanted WAV, an `interferers` list
+   of two entries (for example `si_db` 6 and 12, the second starting at frame
+   48000 with `frequency_offset_hz` -16), and one `awgn` entry under `noise`.
+2. Run the driver:
+
+   ```sh
+   python host/signal_lab_chain.py --chain chain.json --renderer signal_lab_render \
+     --output mixed.wav --work-dir work
+   ```
+
+3. The driver runs three renders: station 1, station 2, then noise. Open
+   `mixed.json`. Each interferer's entry records its pass seed, the reference
+   RMS used, and the measured `component_rms_dbfs`. The measured level of an
+   unfaded station is within `--level-tolerance-db` of its `si_db`, or the driver
+   stops with an error.
+4. `work/` holds every pass's scenario and intermediate WAV. Re-run any one pass
+   by hand with `signal_lab_render` to reproduce it.
+
+## 6. Source reading order and tests
+
+Read [`host/signal_lab_chain.py`](../../host/signal_lab_chain.py) in this order:
+
+| Function | Job |
+|---|---|
+| `load_chain`, `_no_duplicates`, `_check_keys` | read the chain file, reject duplicate and unknown keys |
+| `_validate_interferer`, `_validate_noise` | check each entry's fields, and that the noise list holds no per-station stage |
+| `derive_seed` | one splitmix64 step over the chain seed and the pass index, masked to 53 bits |
+| `build_passes`, `_make_pass` | build one scenario per pass: reference held fixed, gain applied in pass 1 only, `clip_policy` from the chain |
+| `run_chain` | run the passes in order, read each sidecar, check measured levels, write the chain sidecar |
+| `_validate_output_paths`, `_prepare_work_dir`, `_same_file` | check that inputs, outputs and the work directory are distinct files and that the work directory is new |
+| `main` | command line |
+
+Invariants:
+
+- every pass after the first runs at `source_gain_db` 0 with `reference_rms` equal to the wanted reference times the first pass's gain;
+- the reference RMS is the same number in every pass's scenario;
+- a mix pass holds exactly one `second_source` and no other stage;
+- the noise pass holds only the stages the chain file lists, after every station;
+- the driver adds no processing of its own: one interferer renders as the single scenario would.
+
+The tests are in [`tests/test_signal_lab_chain.py`](../../tests/test_signal_lab_chain.py)
+(CTest `wfg-signal-lab-chain`). They check, from the output WAV and not from the
+renderer's own statistics, that three stations land on their `si_db` targets,
+that a second pass without the fixed reference lands about 3 dB high, that a
+faded station is not faded again, that each pass has its own seed, that noise
+runs once at the end, that unknown and duplicate keys, an empty chain and a
+clipping chain are rejected, and that existing files and the work directory are
+left alone on failure.
+
+For ready-made channel and interference conditions to feed such a chain, see the
+[ALE scenario fixtures](signal-lab-ale-scenarios.md).

@@ -4,6 +4,8 @@
 
 """Chain several signal_lab_render passes so one output carries several interfering stations.
 
+Guide: docs/modules/signal-lab-chain.md (usage, rules, reading order, tests).
+
 The C++ engine takes at most one second_source stage per scenario, so several
 interferers are rendered as several passes: pass 1 mixes the first interferer
 into the wanted signal, pass 2 takes that output as its source and mixes the
@@ -11,7 +13,7 @@ second, and so on; one final pass adds noise and interference to the whole mix.
 
 Two numerical rules make the chain mean what it says, and both are enforced here:
 
-* The S/I reference is pinned. second_source scales its excerpt to
+* The S/I reference is held fixed. second_source scales its excerpt to
   reference_rms * 10^(source_gain_db/20) * 10^(-si_db/20), where reference_rms
   is the primary source's reference for THAT pass. Left to measure it, pass 2
   would measure wanted+station1 and land station 2 that much low, and every
@@ -44,7 +46,7 @@ CHAIN_SCHEMA = "signal-lab.chain/1"
 RENDER_SCHEMA = "signal-lab.chain-render/1"
 SCENARIO_SCHEMA = "signal-lab.scenario/1"
 
-# Scenario keys the C++ parser knows. An unrecognized top-level key is IGNORED by
+# Scenario keys the C++ parser accepts. An unrecognized top-level key is IGNORED by
 # the parser (wfg #62), so a misspelled reference_rms would silently restore the
 # drift this driver exists to remove. Every key the driver writes is listed here.
 SCENARIO_KEYS = frozenset({"schema", "test_id", "seed", "source_gain_db", "noise_bandwidth_hz",

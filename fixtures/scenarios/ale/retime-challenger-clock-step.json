@@ -1,0 +1,14 @@
+{
+  "schema": "signal-lab.scenario/1",
+  "test_id": "ALE-RETIME-CHALLENGER-CLOCK-STEP",
+  "seed": 141,
+  "reference_rms": 0.1,
+  "source_gain_db": -12,
+  "clip_policy": "reject",
+  "impairments": [
+    {"type": "awgn", "snr_db": 15},
+    {"type": "sample_slip", "events": [
+      {"at_seconds": 1.05, "kind": "delete", "length_samples": 12}
+    ]}
+  ]
+}
